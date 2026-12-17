@@ -18,25 +18,25 @@ Coming later: interest (none, or a percentage rate) and PDF export of one accoun
 
 ## Install on Sparky Linux
 
-1. Install the build tools and Rust (one time). Sparky's own `rustc` package is too old, so use rustup:
+Open a terminal and paste these lines:
 
-   ```bash
-   sudo apt install build-essential git curl libxkbcommon-x11-0
-   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-   source "$HOME/.cargo/env"
-   ```
+```bash
+sudo apt install build-essential git curl libxkbcommon-x11-0
+cd ~
+git clone https://github.com/Triqstr/money-owed.git
+cd money-owed
+./install.sh
+```
 
-2. Get the code and install the app:
+`install.sh` checks your Rust version. This app needs Rust 1.95 or newer. If yours is older (the one from apt usually is), the script installs a current Rust for your user only. Your apt Rust is left alone. The first build takes a few minutes. Afterwards, **Money Owed** is in your applications menu (under Office).
 
-   ```bash
-   git clone https://github.com/Triqstr/money-owed.git
-   cd money-owed
-   ./install.sh
-   ```
+If you already cloned it once, don't clone again. Instead run:
 
-   The first build takes a few minutes. Afterwards, **Money Owed** is in your applications menu (under Office).
-
-To update later: `cd money-owed && git pull && ./install.sh`.
+```bash
+cd ~/money-owed
+git pull
+./install.sh
+```
 
 ## Where your data is kept
 
