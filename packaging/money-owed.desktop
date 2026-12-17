@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Money Owed
+Comment=Track money owed to or from anyone
+Exec=money-owed
+Icon=money-owed
+Terminal=false
+Categories=Office;Finance;
+StartupWMClass=money-owed
