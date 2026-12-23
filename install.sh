@@ -29,6 +29,10 @@ if ! rust_ok; then
 fi
 echo "Using $(rustc --version)"
 
+# Lets the app know which version it is, for "Check for updates" in Settings.
+MONEY_OWED_COMMIT=$(git rev-parse HEAD 2>/dev/null || true)
+export MONEY_OWED_COMMIT
+
 cargo build --release
 
 install -Dm755 target/release/money-owed "$HOME/.local/bin/money-owed"

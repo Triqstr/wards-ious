@@ -1,11 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod model;
+mod update;
 
 use chrono::Local;
 use eframe::egui;
 use model::*;
 use std::path::PathBuf;
+use update::{Status, Updater};
 
 const DONATE_URL: &str = "https://ko-fi.com/futureflow";
 const ICON_PNG: &[u8] = include_bytes!("../assets/icon.png");
@@ -44,7 +46,8 @@ struct NewLoanForm {
     error: Option<String>,
 }
 
-/// The settings window for the selected loan.
+/// The settings window: the selected loan (if there is one) and app updates.
+#[derive(Default)]
 struct SettingsForm {
     person: String,
     name: String,
@@ -68,6 +71,7 @@ struct App {
     new_loan_form: Option<NewLoanForm>,
     settings_form: Option<SettingsForm>,
     confirm_delete_entry: Option<u64>,
+    updater: Updater,
 }
 
 impl App {
@@ -79,6 +83,7 @@ impl App {
         let selected = data.people().first().and_then(|(_, loans)| loans.first().map(|l| l.id));
         App {
             file_bytes: file_size(&path),
+            updater: Updater::new(path.with_file_name("update.log")),
             path,
             data,
             load_error,
@@ -206,6 +211,10 @@ impl App {
             ui.vertical_centered(|ui| {
                 ui.heading("Money Owed");
                 ui.label("Pick a loan on the left, or click + New Loan.");
+                ui.add_space(8.0);
+                if ui.button("Settings").clicked() {
+                    self.settings_form = Some(SettingsForm::default());
+                }
             });
             return;
         };
@@ -503,10 +512,8 @@ impl App {
 
     fn settings_window(&mut self, ctx: &egui::Context) {
         let Some(form) = &mut self.settings_form else { return };
-        let Some(loan_id) = self.selected else {
-            self.settings_form = None;
-            return;
-        };
+        let updater = &mut self.updater;
+        let loan_id = self.selected.filter(|id| self.data.loan(*id).is_some());
         let mut open = true;
         let mut save_clicked = false;
         let mut delete = false;
@@ -519,54 +526,58 @@ impl App {
             .open(&mut open)
             .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
             .show(ctx, |ui| {
-                egui::Grid::new("settings").num_columns(2).spacing([10.0, 8.0]).show(ui, |ui| {
-                    ui.label("Person");
-                    ui.text_edit_singleline(&mut form.person);
-                    ui.end_row();
-                    ui.label("Loan name");
-                    ui.text_edit_singleline(&mut form.name);
-                    ui.end_row();
-                    ui.label("Who owes");
-                    ui.horizontal(|ui| {
-                        ui.radio_value(&mut form.direction, Direction::TheyOweMe, "They owe me");
-                        ui.radio_value(&mut form.direction, Direction::IOweThem, "I owe them");
+                if loan_id.is_some() {
+                    egui::Grid::new("settings").num_columns(2).spacing([10.0, 8.0]).show(ui, |ui| {
+                        ui.label("Person");
+                        ui.text_edit_singleline(&mut form.person);
+                        ui.end_row();
+                        ui.label("Loan name");
+                        ui.text_edit_singleline(&mut form.name);
+                        ui.end_row();
+                        ui.label("Who owes");
+                        ui.horizontal(|ui| {
+                            ui.radio_value(&mut form.direction, Direction::TheyOweMe, "They owe me");
+                            ui.radio_value(&mut form.direction, Direction::IOweThem, "I owe them");
+                        });
+                        ui.end_row();
+                        ui.label("Starting balance");
+                        ui.add(egui::TextEdit::singleline(&mut form.starting_balance).hint_text("0.00"));
+                        ui.end_row();
                     });
-                    ui.end_row();
-                    ui.label("Starting balance");
-                    ui.add(egui::TextEdit::singleline(&mut form.starting_balance).hint_text("0.00"));
-                    ui.end_row();
-                });
-                ui.small("Change the starting balance here if the first one was wrong.");
-                if let Some(e) = &form.error {
-                    ui.colored_label(egui::Color32::from_rgb(220, 60, 60), e);
-                }
-                ui.horizontal(|ui| {
-                    if ui.button("Save changes").clicked() {
-                        save_clicked = true;
+                    ui.small("Change the starting balance here if the first one was wrong.");
+                    if let Some(e) = &form.error {
+                        ui.colored_label(egui::Color32::from_rgb(220, 60, 60), e);
                     }
-                    if ui.button("Close").clicked() {
-                        cancel = true;
-                    }
-                });
-                ui.separator();
-                if form.confirm_delete {
-                    ui.colored_label(
-                        egui::Color32::from_rgb(220, 60, 60),
-                        "Delete this loan and all its history? This can't be undone.",
-                    );
                     ui.horizontal(|ui| {
-                        if ui.button("Yes, delete it").clicked() {
-                            delete = true;
-                        }
-                        if ui.button("No").clicked() {
-                            form.confirm_delete = false;
+                        if ui.button("Save changes").clicked() {
+                            save_clicked = true;
                         }
                     });
-                } else if ui.button("Delete this loan").clicked() {
-                    form.confirm_delete = true;
+                    ui.separator();
+                    if form.confirm_delete {
+                        ui.colored_label(
+                            egui::Color32::from_rgb(220, 60, 60),
+                            "Delete this loan and all its history? This can't be undone.",
+                        );
+                        ui.horizontal(|ui| {
+                            if ui.button("Yes, delete it").clicked() {
+                                delete = true;
+                            }
+                            if ui.button("No").clicked() {
+                                form.confirm_delete = false;
+                            }
+                        });
+                    } else if ui.button("Delete this loan").clicked() {
+                        form.confirm_delete = true;
+                    }
+                    ui.separator();
                 }
+                update_section(ui, updater);
                 ui.separator();
                 ui.small(format!("Data file: {path} ({size})"));
+                if ui.button("Close").clicked() {
+                    cancel = true;
+                }
             });
         if save_clicked {
             let start = if form.starting_balance.trim().is_empty() {
@@ -581,7 +592,7 @@ impl App {
                 Err(e) => form.error = Some(e),
                 Ok(start) => {
                     let (p, n, d) = (form.person.trim().to_string(), form.name.trim().to_string(), form.direction);
-                    if let Some(l) = self.data.loan_mut(loan_id) {
+                    if let Some(l) = loan_id.and_then(|id| self.data.loan_mut(id)) {
                         l.person = p;
                         l.name = n;
                         l.direction = d;
@@ -599,7 +610,7 @@ impl App {
             }
         }
         if delete {
-            self.data.loans.retain(|l| l.id != loan_id);
+            self.data.loans.retain(|l| Some(l.id) != loan_id);
             self.settings_form = None;
             self.selected = None;
             self.persist();
@@ -607,6 +618,66 @@ impl App {
         }
         if cancel || !open {
             self.settings_form = None;
+        }
+    }
+}
+
+/// The Updates part of Settings.
+fn update_section(ui: &mut egui::Ui, updater: &mut Updater) {
+    ui.strong("Updates");
+    ui.label(format!("You have version {}", update::version()));
+    let mut check = false;
+    let mut install = false;
+    let mut restart = false;
+    match &updater.status {
+        Status::Idle => check = ui.button("Check for updates").clicked(),
+        Status::Checking => {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label("Checking for updates...");
+            });
+        }
+        Status::UpToDate => {
+            ui.colored_label(egui::Color32::from_rgb(60, 170, 100), "You have the newest version.");
+            check = ui.button("Check again").clicked();
+        }
+        Status::Available(changes) => {
+            ui.label("A new version is ready. What's new:");
+            const SHOWN: usize = 6;
+            for change in changes.iter().take(SHOWN) {
+                ui.label(format!("• {change}"));
+            }
+            if changes.len() > SHOWN {
+                ui.label(format!("and {} more", changes.len() - SHOWN));
+            }
+            install = ui.button("Update now").clicked();
+        }
+        Status::Installing => {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label("Updating. This can take a few minutes. You can keep using the app.");
+            });
+            ui.add(egui::Label::new(egui::RichText::new(updater.progress()).small()).truncate());
+        }
+        Status::Installed => {
+            ui.colored_label(egui::Color32::from_rgb(60, 170, 100), "Update installed. Restart to use it.");
+            restart = ui.button("Restart now").clicked();
+        }
+        Status::Failed(e) => {
+            ui.colored_label(egui::Color32::from_rgb(220, 60, 60), e);
+            check = ui.button("Try again").clicked();
+        }
+    }
+    if check {
+        updater.check();
+    }
+    if install {
+        updater.install();
+    }
+    if restart {
+        match update::start_new_version() {
+            Ok(()) => ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close),
+            Err(e) => updater.status = Status::Failed(e),
         }
     }
 }
@@ -624,6 +695,9 @@ fn describe_net(cents: i64) -> String {
 
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        if self.updater.poll() {
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(500));
+        }
         // While a pop-up is open, the rest of the window is greyed out so only one form is used at a time.
         let dialog_open =
             self.entry_form.is_some() || self.new_loan_form.is_some() || self.settings_form.is_some();

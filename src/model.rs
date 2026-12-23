@@ -12,9 +12,10 @@ pub const WARN_BYTES: u64 = 2 * 1024 * 1024;
 /// File size (bytes) at which the app shows a strong warning.
 pub const STRONG_WARN_BYTES: u64 = 10 * 1024 * 1024;
 
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum Direction {
     /// The other person owes me money.
+    #[default]
     TheyOweMe,
     /// I owe the other person money.
     IOweThem,
