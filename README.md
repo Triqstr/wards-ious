@@ -48,3 +48,24 @@ git pull
 cargo run      # run from source
 cargo test     # unit tests for money math, totals and saving
 ```
+
+## Project status
+
+Money Owed is in **alpha**. I use it once in a while, and nobody else has tried it yet. A version number starting with 0 means the app isn't finished, and things may still change.
+
+Check important balances against your own records.
+
+Goals before 1.0:
+
+- Other people have used it without serious problems.
+- New versions always open data files saved by older ones.
+
+Interest and PDF export may come after 1.0.
+
+**Back up your records:** close the app and copy the folder `~/.local/share/money-owed/` to another disk. The app keeps only one earlier version, from just before the last save.
+
+**Report bugs:** open an issue at https://github.com/Triqstr/money-owed/issues. Leave out names and amounts.
+
+## How this was made
+
+I am not a programmer by background. The code was written with the help of an AI assistant (Claude, by Anthropic). I direct the design and test the app. Bug reports and code reviews are welcome.
