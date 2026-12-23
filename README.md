@@ -12,6 +12,7 @@ Track money owed to you or by you, for anyone. A small Rust desktop app for Spar
 - **Add Charge:** money added to what is owed. It raises the balance.
 - Every payment and charge has an amount, a date and a note. The history shows the balance after each one. Entries can be deleted.
 - **Settings** (per loan): rename the person or loan, switch who owes whom, change the starting balance, or delete the loan.
+- **Updates:** Settings can check for a new version, install it and restart the app.
 - **No account limit.** The app warns you when the data file passes 2 MB, and more strongly past 10 MB. (A loan with a few hundred entries is only a few KB.)
 
 Coming later: interest (none, or a percentage rate) and PDF export of one account.
@@ -30,7 +31,11 @@ cd money-owed
 
 `install.sh` checks your Rust version. This app needs Rust 1.95 or newer. If yours is older (the one from apt usually is), the script installs a current Rust for your user only. Your apt Rust is left alone. The first build takes a few minutes. Afterwards, **Money Owed** is in your applications menu (under Office).
 
-If you already cloned it once, don't clone again. Instead run:
+## Update
+
+Open **Settings** in the app and click **Check for updates**. If there is a new version, click **Update now**, then **Restart now**. The update is built on your computer, so it can take a few minutes. Your records are not touched. Keep the `money-owed` folder you installed from, because updates are built there.
+
+If your version doesn't have that button yet, or an update fails, run this in a terminal:
 
 ```bash
 cd ~/money-owed

@@ -1,6 +1,6 @@
 [package]
 name = "money-owed"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Track money owed to or from anyone"
 license = "MIT"
