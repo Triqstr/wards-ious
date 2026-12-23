@@ -7,6 +7,7 @@ use eframe::egui;
 use model::*;
 use std::path::PathBuf;
 
+const DONATE_URL: &str = "https://ko-fi.com/futureflow";
 const ICON_PNG: &[u8] = include_bytes!("../assets/icon.png");
 
 fn main() -> eframe::Result {
@@ -158,6 +159,11 @@ impl App {
                 error: None,
             });
         }
+        egui::Panel::bottom("donate").show(ui, |ui| {
+            ui.add_space(4.0);
+            ui.hyperlink_to("♥ Donate", DONATE_URL)
+                .on_hover_text(format!("Support Money Owed: opens {DONATE_URL}"));
+        });
         ui.separator();
         let mut clicked = None;
         egui::ScrollArea::vertical().show(ui, |ui| {

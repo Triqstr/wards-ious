@@ -66,6 +66,10 @@ Interest and PDF export may come after 1.0.
 
 **Report bugs:** open an issue at https://github.com/Triqstr/money-owed/issues. Leave out names and amounts.
 
+## Support Money Owed
+
+Money Owed is free. If it is useful to you, you can support it on [Ko-fi](https://ko-fi.com/futureflow). There is also a **♥ Donate** link at the bottom of the accounts list.
+
 ## How this was made
 
 I am not a programmer by background. The code was written with the help of an AI assistant (Claude, by Anthropic). I direct the design and test the app. Bug reports and code reviews are welcome.
