@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Money Owed
+Name=Ward's IOUs
 Comment=Track money owed to or from anyone
 Exec=money-owed
 Icon=money-owed
