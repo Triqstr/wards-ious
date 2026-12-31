@@ -1,4 +1,4 @@
-# Money Owed
+# Ward's IOUs
 
 Track money owed to you or by you, for anyone. A small Rust desktop app for Sparky Linux (and other Debian-based Linux).
 
@@ -24,21 +24,21 @@ Open a terminal and paste these lines:
 ```bash
 sudo apt install build-essential git curl libxkbcommon-x11-0
 cd ~
-git clone https://github.com/Triqstr/money-owed.git
-cd money-owed
+git clone https://github.com/Triqstr/wards-ious.git
+cd wards-ious
 ./install.sh
 ```
 
-`install.sh` checks your Rust version. This app needs Rust 1.95 or newer. If yours is older (the one from apt usually is), the script installs a current Rust for your user only. Your apt Rust is left alone. The first build takes a few minutes. Afterwards, **Money Owed** is in your applications menu (under Office).
+`install.sh` checks your Rust version. This app needs Rust 1.95 or newer. If yours is older (the one from apt usually is), the script installs a current Rust for your user only. Your apt Rust is left alone. The first build takes a few minutes. Afterwards, **Ward's IOUs** is in your applications menu (under Office).
 
 ## Update
 
-Open **Settings** in the app and click **Check for updates**. If there is a new version, click **Update now**, then **Restart now**. The update is built on your computer, so it can take a few minutes. Your records are not touched. Keep the `money-owed` folder you installed from, because updates are built there.
+Open **Settings** in the app and click **Check for updates**. If there is a new version, click **Update now**, then **Restart now**. The update is built on your computer, so it can take a few minutes. Your records are not touched. Keep the folder you installed from (`wards-ious`, or `money-owed` if you installed before the name change), because updates are built there.
 
 If your version doesn't have that button yet, or an update fails, run this in a terminal:
 
 ```bash
-cd ~/money-owed
+cd ~/wards-ious   # or ~/money-owed if you installed before the name change
 git pull
 ./install.sh
 ```
@@ -56,7 +56,7 @@ cargo test     # unit tests for money math, totals and saving
 
 ## Project status
 
-Money Owed is in **alpha**. I use it once in a while, and nobody else has tried it yet. A version number starting with 0 means the app isn't finished, and things may still change.
+Ward's IOUs is in **alpha**. I use it once in a while, and nobody else has tried it yet. A version number starting with 0 means the app isn't finished, and things may still change.
 
 Check important balances against your own records.
 
@@ -69,11 +69,11 @@ Interest and PDF export may come after 1.0.
 
 **Back up your records:** close the app and copy the folder `~/.local/share/money-owed/` to another disk. The app keeps only one earlier version, from just before the last save.
 
-**Report bugs:** open an issue at https://github.com/Triqstr/money-owed/issues. Leave out names and amounts.
+**Report bugs:** open an issue at https://github.com/Triqstr/wards-ious/issues. Leave out names and amounts.
 
-## Support Money Owed
+## Support Ward's IOUs
 
-Money Owed is free. If it is useful to you, you can support it on [Ko-fi](https://ko-fi.com/futureflow). There is also a **♥ Donate** link at the bottom of the accounts list.
+Ward's IOUs is free. If it is useful to you, you can support it on [Ko-fi](https://ko-fi.com/futureflow). There is also a **♥ Donate** link at the bottom of the accounts list.
 
 ## How this was made
 
