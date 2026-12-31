@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Money Owed and installs it for the current user (no sudo needed).
+# Builds Ward's IOUs and installs it for the current user (no sudo needed).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -43,4 +43,4 @@ sed -i "s|^Exec=.*|Exec=$HOME/.local/bin/money-owed|" "$HOME/.local/share/applic
 command -v update-desktop-database >/dev/null && update-desktop-database "$HOME/.local/share/applications" || true
 command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
 
-echo "Installed. Find 'Money Owed' in your applications menu, or run: $HOME/.local/bin/money-owed"
+echo "Installed. Find Ward's IOUs in your applications menu, or run: $HOME/.local/bin/money-owed"

@@ -14,7 +14,7 @@ const ICON_PNG: &[u8] = include_bytes!("../assets/icon.png");
 
 fn main() -> eframe::Result {
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("Money Owed")
+        .with_title("Ward's IOUs")
         .with_app_id("money-owed")
         .with_inner_size([980.0, 640.0])
         .with_min_inner_size([700.0, 420.0]);
@@ -23,7 +23,7 @@ fn main() -> eframe::Result {
     }
     let options = eframe::NativeOptions { viewport, ..Default::default() };
     eframe::run_native(
-        "Money Owed",
+        "Ward's IOUs",
         options,
         Box::new(|_cc| Ok(Box::new(App::new(default_data_path())))),
     )
@@ -167,7 +167,7 @@ impl App {
         egui::Panel::bottom("donate").show(ui, |ui| {
             ui.add_space(4.0);
             ui.hyperlink_to("♥ Donate", DONATE_URL)
-                .on_hover_text(format!("Support Money Owed: opens {DONATE_URL}"));
+                .on_hover_text(format!("Support Ward's IOUs: opens {DONATE_URL}"));
         });
         ui.separator();
         let mut clicked = None;
@@ -209,7 +209,7 @@ impl App {
         let Some(loan) = self.selected.and_then(|id| self.data.loan(id)).cloned() else {
             ui.add_space(40.0);
             ui.vertical_centered(|ui| {
-                ui.heading("Money Owed");
+                ui.heading("Ward's IOUs");
                 ui.label("Pick a loan on the left, or click + New Loan.");
                 ui.add_space(8.0);
                 if ui.button("Settings").clicked() {

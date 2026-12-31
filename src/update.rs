@@ -84,12 +84,12 @@ pub fn version() -> String {
 
 /// Starts the newly installed copy. The caller then closes this one.
 pub fn start_new_version() -> Result<(), String> {
-    let home = std::env::var_os("HOME").ok_or("Close Money Owed and open it again from your menu.")?;
+    let home = std::env::var_os("HOME").ok_or("Close Ward's IOUs and open it again from your menu.")?;
     Command::new(Path::new(&home).join(".local/bin/money-owed"))
         .stdin(Stdio::null())
         .spawn()
         .map(|_| ())
-        .map_err(|e| format!("Could not restart ({e}). Close Money Owed and open it again from your menu."))
+        .map_err(|e| format!("Could not restart ({e}). Close Ward's IOUs and open it again from your menu."))
 }
 
 /// `installed` is the commit the running app was built from. It is compared instead of the folder's
@@ -141,7 +141,7 @@ fn install(src: &Path, log: &Path) -> Result<(), String> {
 fn fetch(src: &Path) -> Result<(), String> {
     if !src.join(".git").exists() {
         return Err(format!(
-            "The Money Owed folder is missing from {}. Install the app again using the steps in the README.",
+            "The app's folder is missing from {}. Install the app again using the steps in the README.",
             src.display()
         ));
     }
